@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অন্য রকম বিদ্যানিকেতন — স্কুল ম্যানেজমেন্ট</title>
+<style>
+:root{--green:#0b7a4b;--teal:#0e7c7b;--dark:#0a5c39;--bg:#f2f7f4;--card:#fff;--text:#1d2b25;--muted:#5c6f66;--line:#d8e6de;--red:#c0392b;--amber:#b7791f;--blue:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:linear-gradient(135deg,var(--green),var(--teal));color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{font-size:1.5rem;line-height:1.3}
+header p{opacity:.92;font-size:.9rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:10}
+nav button{flex:0 0 auto;border:2px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:10px 16px;font-size:1rem;cursor:pointer;min-height:44px}
+nav button.active{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+main{max-width:960px;margin:0 auto;padding:14px 12px 60px}
+section{display:none}
+section.active{display:block}
+h2{font-size:1.25rem;margin:6px 0 12px;color:var(--dark)}
+h3{font-size:1.05rem;margin:16px 0 8px;color:var(--dark)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.8rem;color:var(--green)}
+.stat span{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:.95rem}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:1rem;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+textarea{min-height:80px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+.btn{display:inline-block;border:none;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;min-height:48px;margin-top:10px}
+.btn-primary{background:var(--green);color:#fff;font-weight:700}
+.btn-secondary{background:#e6f2ec;color:var(--dark);border:2px solid var(--line)}
+.btn-danger{background:#fdecea;color:var(--red);border:2px solid #f5c6c0}
+.btn-small{padding:8px 12px;min-height:40px;font-size:.9rem;margin:4px 4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left;vertical-align:middle}
+th{color:var(--dark)}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:700}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-approved{background:#dcfce7;color:#166534}
+.badge-rejected{background:#fee2e2;color:#991b1b}
+.badge-present{background:#dcfce7;color:#166534}
+.badge-absent{background:#fee2e2;color:#991b1b}
+.badge-late{background:#fef3c7;color:#92400e}
+.badge-paid{background:#dcfce7;color:#166534}
+.badge-due{background:#fee2e2;color:#991b1b}
+.thumb{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--line)}
+.notice-item{border-left:4px solid var(--green);padding:10px 12px;background:#f8fbf9;border-radius:8px;margin-bottom:10px}
+.notice-item small{color:var(--muted)}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;font-size:.92rem}
+.att-btn{padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;min-height:44px;font-size:.95rem;margin:2px}
+.att-btn.sel-p{background:var(--green);color:#fff;border-color:var(--green)}
+.att-btn.sel-a{background:var(--red);color:#fff;border-color:var(--red)}
+.att-btn.sel-l{background:#f59e0b;color:#fff;border-color:#f59e0b}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏫 অন্য রকম বিদ্যানিকেতন</h1>
+  <p>Onno Rokom Bidyaniketon • Poranpur, Kazipur, Sirajganj • Estd. 2005 • শিক্ষাবর্ষ ২০২৬</p>
+</header>
+<nav id="tabs">
+  <button data-tab="home" class="active">🏠 ড্যাশবোর্ড</button>
+  <button data-tab="students">👩‍🎓 ছাত্রছাত্রী</button>
+  <button data-tab="teachers">👨‍🏫 শিক্ষক</button>
+  <button data-tab="classes">📚 ক্লাস</button>
+  <button data-tab="attendance">✅ হাজিরা</button>
+  <button data-tab="fees">💰 ফি</button>
+  <button data-tab="results">📝 রেজাল্ট</button>
+  <button data-tab="notices">📢 নোটিশ</button>
+  <button data-tab="admission">📝 ভর্তি ফর্ম</button>
+</nav>
+<main>
+
+<!-- HOME -->
+<section id="tab-home" class="active">
+  <h2>ড্যাশবোর্ড</h2>
+  <div class="note">ℹ️ নমুনা তথ্য: প্রথমবার খুললে ২টি ক্লাস, ৩ জন শিক্ষক ও ৫ জন ছাত্রছাত্রীর নমুনা ডেটা দেখাবে। সব তথ্য আপনার ফোন/ব্রাউজারে সংরক্ষিত থাকে (localStorage)। নিচের "সব ডেটা মুছুন" বোতামে সব মুছে ফেলা যাবে।</div>
+  <div class="grid" id="dashStats"></div>
+  <div class="card"><h3>📅 আজকের হাজিরা</h3><div id="dashAttendance">—</div></div>
+  <div class="card"><h3>💰 এই মাসের ফি</h3><div id="dashFees">—</div></div>
+  <div class="card"><h3>📢 সর্বশেষ নোটিশ</h3><div id="dashNotices">—</div></div>
+  <div class="card">
+    <h3>⚙️ ডেটা ব্যবস্থাপনা</h3>
+    <p style="color:var(--muted)">সব তথ্য এই ডিভাইসের ব্রাউজারে থাকে। অন্য ডিভাইসে দেখতে চাইলে এই ফাইলটি কপি করতে হবে।</p>
+    <button class="btn btn-danger" onclick="clearAllData()">🗑️ সব ডেটা মুছুন</button>
+    <button class="btn btn-secondary" onclick="resetSampleData()">🔄 নমুনা ডেটা ফিরিয়ে আনুন</button>
+  </div>
+</section>
+
+<!-- STUDENTS -->
+<section id="tab-students">
+  <h2>ছাত্রছাত্রী</h2>
+  <div class="card">
+    <h3>➕ নতুন ছাত্রছাত্রী যোগ করুন</h3>
+    <div class="form-row">
+      <div><label>নাম *</label><input id="stName" placeholder="যেমন: রাফি হাসান"></div>
+      <div><label>রোল *</label><input id="stRoll" type="number" placeholder="যেমন: 1"></div>
+    </div>
+    <div class="form-row">
+      <div><label>ক্লাস *</label><select id="stClass"></select></div>
+      <div><label>জন্ম তারিখ</label><input id="stDob" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div><label>অভিভাবকের নাম</label><input id="stGuardian" placeholder="অভিভাবকের নাম"></div>
+      <div><label>অভিভাবকের ফোন</label><input id="stPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+    </div>
+    <label>ঠিকানা</label><input id="stAddress" placeholder="গ্রাম, উপজেলা, জেলা">
+    <div class="form-row">
+      <div><label>ভর্তির তারিখ</label><input id="stAdmit" type="date"></div>
+      <div><label>ছবি (ঐচ্ছিক)</label><input id="stPhoto" type="file" accept="image/*"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addStudent()">✅ ছাত্রছাত্রী যোগ করুন</button>
+  </div>
+  <div class="card">
+    <h3>ছাত্রছাত্রীর তালিকা</h3>
+    <input id="stSearch" placeholder="🔍 নাম / রোল / ক্লাস দিয়ে খুঁজুন…" oninput="renderStudents()">
+    <div class="table-wrap"><table><thead><tr><th>ছবি</th><th>নাম</th><th>রোল</th><th>ক্লাস</th><th>অভিভাবক</th><th></th></tr></thead><tbody id="studentList"></tbody></table></div>
+  </div>
+</section>
+
+<!-- TEACHERS -->
+<section id="tab-teachers">
+  <h2>শিক্ষক</h2>
+  <div class="card">
+    <h3>➕ নতুন শিক্ষক যোগ করুন</h3>
+    <div class="form-row">
+      <div><label>নাম *</label><input id="tName" placeholder="যেমন: মোঃ ইমরান পারভেজ"></div>
+      <div><label>বিষয় *</label><input id="tSubject" placeholder="যেমন: গণিত"></div>
+    </div>
+    <div class="form-row">
+      <div><label>ফোন</label><input id="tPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+      <div><label>ইমেইল</label><input id="tEmail" type="email" placeholder="example@mail.com"></div>
+    </div>
+    <div class="form-row">
+      <div><label>যোগ্যতা</label><input id="tQual" placeholder="যেমন: বিএসসি (গণিত)"></div>
+      <div><label>যোগদানের তারিখ</label><input id="tJoin" type="date"></div>
+    </div>
+    <label>ছবি (ঐচ্ছিক)</label><input id="tPhoto" type="file" accept="image/*">
+    <button class="btn btn-primary" onclick="addTeacher()">✅ শিক্ষক যোগ করুন</button>
+  </div>
+  <div class="card">
+    <h3>শিক্ষকের তালিকা</h3>
+    <div class="table-wrap"><table><thead><tr><th>ছবি</th><th>নাম</th><th>বিষয়</th><th>ফোন</th><th>যোগ্যতা</th><th></th></tr></thead><tbody id="teacherList"></tbody></table></div>
+  </div>
+</section>
+
+<!-- CLASSES -->
+<section id="tab-classes">
+  <h2>ক্লাস</h2>
+  <div class="card">
+    <h3>➕ নতুন ক্লাস তৈরি করুন</h3>
+    <div class="form-row">
+      <div><label>ক্লাসের নাম *</label><input id="clName" placeholder="যেমন: Class 8"></div>
+      <div><label>শাখা / সেকশন</label><input id="clSection" placeholder="যেমন: A"></div>
+    </div>
+    <div class="form-row">
+      <div><label>শ্রেণি শিক্ষক</label><input id="clTeacher" placeholder="শিক্ষকের নাম"></div>
+      <div><label>মাসিক ফি (টাকা)</label><input id="clFee" type="number" placeholder="যেমন: 300"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addClass()">✅ ক্লাস তৈরি করুন</button>
+  </div>
+  <div class="card"><h3>ক্লাসের তালিকা</h3><div class="table-wrap"><table><thead><tr><th>ক্লাস</th><th>শাখা</th><th>শ্রেণি শিক্ষক</th><th>মাসিক ফি</th><th>ছাত্রসংখ্যা</th><th></th></tr></thead><tbody id="classList"></tbody></table></div></div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="tab-attendance">
+  <h2>হাজিরা</h2>
+  <div class="card">
+    <div class="form-row">
+      <div><label>ক্লাস</label><select id="atClass" onchange="renderAttendance()"></select></div>
+      <div><label>তারিখ</label><input id="atDate" type="date" onchange="renderAttendance()"></div>
+    </div>
+    <div id="attList"></div>
+    <button class="btn btn-primary" onclick="saveAttendance()">💾 হাজিরা সংরক্ষণ করুন</button>
+  </div>
+  <div class="card"><h3>📊 মাসিক হিসাব (চলতি মাস)</h3><div id="attTally"></div></div>
+</section>
+
+<!-- FEES -->
+<section id="tab-fees">
+  <h2>ফি</h2>
+  <div class="card">
+    <div class="form-row">
+      <div><label>ক্লাস</label><select id="feeClass" onchange="renderFees()"></select></div>
+      <div><label>মাস</label><input id="feeMonth" type="month" onchange="renderFees()"></div>
+    </div>
+    <p id="feeSummary" style="font-weight:700;margin:10px 0"></p>
+    <div id="feeList"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="tab-results">
+  <h2>রেজাল্ট</h2>
+  <div class="card">
+    <h3>➕ নতুন পরীক্ষা তৈরি করুন</h3>
+    <div class="form-row">
+      <div><label>পরীক্ষার নাম *</label><input id="exName" placeholder="যেমন: অর্ধ-বার্ষিক পরীক্ষা"></div>
+      <div><label>বিষয় *</label><input id="exSubject" placeholder="যেমন: গণিত"></div>
+    </div>
+    <div class="form-row">
+      <div><label>ক্লাস *</label><select id="exClass"></select></div>
+      <div><label>তারিখ</label><input id="exDate" type="date"></div>
+    </div>
+    <label>পূর্ণ নম্বর</label><input id="exFull" type="number" value="100">
+    <button class="btn btn-primary" onclick="addExam()">✅ পরীক্ষা তৈরি করুন</button>
+  </div>
+  <div class="card">
+    <h3>পরীক্ষার তালিকা ও নম্বর</h3>
+    <label>পরীক্ষা বেছে নিন</label><select id="exSelect" onchange="renderExamMarks()"></select>
+    <div id="examMarks"></div>
+  </div>
+</section>
+
+<!-- NOTICES -->
+<section id="tab-notices">
+  <h2>নোটিশ</h2>
+  <div class="card">
+    <h3>➕ নতুন নোটিশ দিন</h3>
+    <label>শিরোনাম *</label><input id="ntTitle" placeholder="নোটিশের শিরোনাম">
+    <label>বিস্তারিত</label><textarea id="ntMsg" placeholder="নোটিশের বিস্তারিত লিখুন…"></textarea>
+    <label>তারিখ</label><input id="ntDate" type="date">
+    <button class="btn btn-primary" onclick="addNotice()">📢 নোটিশ প্রকাশ করুন</button>
+  </div>
+  <div class="card"><h3>নোটিশ বোর্ড</h3><div id="noticeList"></div></div>
+</section>
+
+<!-- ADMISSION -->
+<section id="tab-admission">
+  <h2>ভর্তি ফর্ম</h2>
+  <div class="card">
+    <h3>📝 অনলাইন ভর্তির আবেদন</h3>
+    <div class="form-row">
+      <div><label>শিক্ষার্থীর নাম *</label><input id="adName" placeholder="শিক্ষার্থীর নাম"></div>
+      <div><label>জন্ম তারিখ</label><input id="adDob" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div><label>লিঙ্গ</label><select id="adGender"><option>ছেলে</option><option>মেয়ে</option></select></div>
+      <div><label>ভর্তিচ্ছু ক্লাস *</label><input id="adClass" placeholder="যেমন: Class 6"></div>
+    </div>
+    <div class="form-row">
+      <div><label>অভিভাবকের নাম *</label><input id="adGuardian" placeholder="অভিভাবকের নাম"></div>
+      <div><label>অভিভাবকের ফোন *</label><input id="adPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+    </div>
+    <label>ইমেইল</label><input id="adEmail" type="email" placeholder="example@mail.com">
+    <label>ঠিকানা</label><input id="adAddress" placeholder="গ্রাম, উপজেলা, জেলা">
+    <label>পূর্ববর্তী স্কুল</label><input id="adPrev" placeholder="আগের স্কুলের নাম (যদি থাকে)">
+    <label>বার্তা</label><textarea id="adMsg" placeholder="কিছু জানাতে চাইলে লিখুন…"></textarea>
+    <button class="btn btn-primary" onclick="submitAdmission()">📩 আবেদন জমা দিন</button>
+  </div>
+  <div class="card">
+    <h3>আবেদনের তালিকা (অ্যাডমিন)</h3>
+    <div>
+      <button class="btn btn-small btn-secondary" onclick="setAdFilter('All')">সবগুলো</button>
+      <button class="btn btn-small btn-secondary" onclick="setAdFilter('Pending')">Pending</button>
+      <button class="btn btn-small btn-secondary" onclick="setAdFilter('Approved')">Approved</button>
+      <button class="btn btn-small btn-secondary" onclick="setAdFilter('Rejected')">Rejected</button>
+    </div>
+    <div id="admissionList" style="margin-top:10px"></div>
+  </div>
+</section>
+
+</main>
+<footer>অন্য রকম বিদ্যানিকেতন • Poranpur, Kazipur, Sirajganj • Estd. 2005</footer>
+
+<script>
+var KEY='orb-school-data-v1';
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function monthStr(){return new Date().toISOString().slice(0,7)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function seedData(){
+  return {
+    classes:[
+      {id:'c1',name:'Class 6',section:'A',teacher:'মোঃ ইমরান পারভেজ',fee:300},
+      {id:'c2',name:'Class 7',section:'A',teacher:'মিসেস রোকেয়া বেগম',fee:350}
+    ],
+    teachers:[
+      {id:'t1',name:'মোঃ ইমরান পারভেজ',subject:'গণিত',phone:'01711111111',email:'imran@example.com',qualification:'বিএসসি (গণিত)',joining:'2020-01-01',photo:''},
+      {id:'t2',name:'মিসেস রোকেয়া বেগম',subject:'বাংলা',phone:'01722222222',email:'rokeya@example.com',qualification:'এমএ (বাংলা)',joining:'2019-03-15',photo:''},
+      {id:'t3',name:'মোঃ আব্দুল করিম',subject:'ইংরেজি',phone:'01733333333',email:'karim@example.com',qualification:'বিএ (ইংরেজি)',joining:'2021-06-01',photo:''}
+    ],
+    students:[
+      {id:'s1',name:'রাফি হাসান',roll:1,cls:'Class 6',dob:'2014-05-10',guardian:'মোঃ হাসান আলী',phone:'01811111111',address:'পোরানপুর, কাজিপুর, সিরাজগঞ্জ',admit:'2026-01-05',photo:''},
+      {id:'s2',name:'নুসরাত জাহান',roll:2,cls:'Class 6',dob:'2014-08-22',guardian:'মোঃ জাহাঙ্গীর',phone:'01822222222',address:'পোরানপুর, কাজিপুর, সিরাজগঞ্জ',admit:'2026-01-05',photo:''},
+      {id:'s3',name:'তানভীর আহমেদ',roll:3,cls:'Class 6',dob:'2014-02-14',guardian:'মোঃ আহমেদ হোসেন',phone:'01833333333',address:'পোরানপুর, কাজিপুর, সিরাজগঞ্জ',admit:'2026-01-06',photo:''},
+      {id:'s4',name:'সুমাইয়া আক্তার',roll:1,cls:'Class 7',dob:'2013-11-03',guardian:'মোঃ সুমন মিয়া',phone:'01844444444',address:'পোরানপুর, কাজিপুর, সিরাজগঞ্জ',admit:'2025-01-04',photo:''},
+      {id:'s5',name:'আরিফ হোসেন',roll:2,cls:'Class 7',dob:'2013-06-19',guardian:'মোঃ হোসেন আলী',phone:'01855555555',address:'পোরানপুর, কাজিপুর, সিরাজগঞ্জ',admit:'2025-01-04',photo:''}
+    ],
+    attendance:{},
+    fees:{},
+    exams:[],
+    notices:[{id:'n1',title:'ভর্তি চলছে ২০২৭-২৮',message:'অন্য রকম বিদ্যানিকেতনে ২০২৭-২৮ শিক্ষাবর্ষে ভর্তি চলছে। বিস্তারিত জানতে স্কুল অফিসে যোগাযোগ করুন।',date:todayStr()}],
+    admissions:[]
+  };
+}
+var data;
+try{ data=JSON.parse(localStorage.getItem(KEY))||seedData(); }catch(e){ data=seedData(); }
+if(!data.classes) data=seedData();
+function save(){ localStorage.setItem(KEY,JSON.stringify(data)); }
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value.trim()}
+function classNames(){return data.classes.map(function(c){return c.name})}
+function fillClassSelects(){
+  var opts=classNames().map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
+  ['stClass','atClass','feeClass','exClass'].forEach(function(id){ $(id).innerHTML=opts; });
+}
+function readPhoto(input,cb){
+  var f=input.files&&input.files[0];
+  if(!f){cb('');return}
+  var r=new FileReader();
+  r.onload=function(){cb(r.result)};
+  r.readAsDataURL(f);
+}
+
+/* Tabs */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');
+    document.querySelectorAll('main section').forEach(function(s){s.classList.remove('active')});
+    $('tab-'+b.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+/* Dashboard */
+function renderDashboard(){
+  var pending=data.admissions.filter(function(a){return a.status==='Pending'}).length;
+  $('dashStats').innerHTML=
+    '<div class="stat"><b>'+data.students.length+'</b><span>ছাত্রছাত্রী</span></div>'+
+    '<div class="stat"><b>'+data.teachers.length+'</b><span>শিক্ষক</span></div>'+
+    '<div class="stat"><b>'+data.classes.length+'</b><span>ক্লাস</span></div>'+
+    '<div class="stat"><b>'+pending+'</b><span>Pending ভর্তি আবেদন</span></div>';
+  var t=todayStr(),rec=data.attendance[t]||{},p=0,a=0,l=0;
+  Object.keys(rec).forEach(function(k){if(rec[k]==='present')p++;else if(rec[k]==='absent')a++;else if(rec[k]==='late')l++});
+  $('dashAttendance').innerHTML=(p+a+l===0)?'আজকের হাজিরা এখনো নেওয়া হয়নি।':'উপস্থিত: '+p+' • অনুপস্থিত: '+a+' • দেরি: '+l;
+  var m=monthStr(),coll=0,due=0;
+  data.students.forEach(function(s){
+    var cls=data.classes.find(function(c){return c.name===s.cls});
+    var fee=cls?cls.fee:0; due+=fee;
+    if(data.fees[m]&&data.fees[m][s.id]==='paid') coll+=fee;
+  });
+  $('dashFees').innerHTML='এই মাসে আদায়: ৳'+coll+' • বাকি: ৳'+(due-coll)+' • মোট: ৳'+due;
+  $('dashNotices').innerHTML=data.notices.length?data.notices.slice(0,3).map(function(n){
+    return '<div class="notice-item"><b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+'</small><br>'+esc(n.message)+'</div>';
+  }).join(''):'কোনো নোটিশ নেই।';
+}
+
+/* Students */
+function renderStudents(){
+  var q=($('stSearch').value||'').toLowerCase();
+  var rows=data.students.filter(function(s){
+    return !q||s.name.toLowerCase().includes(q)||String(s.roll).includes(q)||s.cls.toLowerCase().includes(q);
+  }).map(function(s){
+    return '<tr><td>'+(s.photo?'<img class="thumb" src="'+s.photo+'" alt="">':'—')+'</td><td><b>'+esc(s.name)+'</b><br><small>'+esc(s.address||'')+'</small></td><td>'+esc(s.roll)+'</td><td>'+esc(s.cls)+'</td><td>'+esc(s.guardian||'')+'<br><small>'+esc(s.phone||'')+'</small></td><td><button class="btn btn-small btn-danger" onclick="deleteStudent(\''+s.id+'\')">মুছুন</button></td></tr>';
+  }).join('');
+  $('studentList').innerHTML=rows||'<tr><td colspan="6">কোনো ছাত্রছাত্রী পাওয়া যায়নি।</td></tr>';
+}
+function addStudent(){
+  var name=val('stName'),roll=val('stRoll'),cls=$('stClass').value;
+  if(!name||!roll){alert('নাম ও রোল অবশ্যই দিন।');return}
+  readPhoto($('stPhoto'),function(photo){
+    data.students.push({id:uid(),name:name,roll:Number(roll),cls:cls,dob:val('stDob'),guardian:val('stGuardian'),phone:val('stPhone'),address:val('stAddress'),admit:val('stAdmit'),photo:photo});
+    save();['stName','stRoll','stDob','stGuardian','stPhone','stAddress','stAdmit'].forEach(function(i){$(i).value=''});$('stPhoto').value='';
+    renderAll();alert('ছাত্রছাত্রী যোগ হয়েছে।');
+  });
+}
+function deleteStudent(id){if(confirm('এই ছাত্রছাত্রীকে মুছে ফেলবেন?')){data.students=data.students.filter(function(s){return s.id!==id});save();renderAll()}}
+
+/* Teachers */
+function renderTeachers(){
+  $('teacherList').innerHTML=data.teachers.map(function(t){
+    return '<tr><td>'+(t.photo?'<img class="thumb" src="'+t.photo+'" alt="">':'—')+'</td><td><b>'+esc(t.name)+'</b><br><small>'+esc(t.email||'')+'</small></td><td>'+esc(t.subject)+'</td><td>'+esc(t.phone||'')+'</td><td>'+esc(t.qualification||'')+'</td><td><button class="btn btn-small btn-danger" onclick="deleteTeacher(\''+t.id+'\')">মুছুন</button></td></tr>';
+  }).join('')||'<tr><td colspan="6">কোনো শিক্ষক নেই।</td></tr>';
+}
+function addTeacher(){
+  var name=val('tName'),subject=val('tSubject');
+  if(!name||!subject){alert('নাম ও বিষয় অবশ্যই দিন।');return}
+  readPhoto($('tPhoto'),function(photo){
+    data.teachers.push({id:uid(),name:name,subject:subject,phone:val('tPhone'),email:val('tEmail'),qualification:val('tQual'),joining:val('tJoin'),photo:photo});
+    save();['tName','tSubject','tPhone','tEmail','tQual','tJoin'].forEach(function(i){$(i).value=''});$('tPhoto').value='';
+    renderAll();alert('শিক্ষক যোগ হয়েছে।');
+  });
+}
+function deleteTeacher(id){if(confirm('এই শিক্ষককে মুছে ফেলবেন?')){data.teachers=data.teachers.filter(function(t){return t.id!==id});save();renderAll()}}
+
+/* Classes */
+function renderClasses(){
+  $('classList').innerHTML=data.classes.map(function(c){
+    var n=data.students.filter(function(s){return s.cls===c.name}).length;
+    return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.section||'')+'</td><td>'+esc(c.teacher||'')+'</td><td>৳'+esc(c.fee||0)+'</td><td>'+n+'</td><td><button class="btn btn-small btn-danger" onclick="deleteClass(\''+c.id+'\')">মুছুন</button></td></tr>';
+  }).join('')||'<tr><td colspan="6">কোনো ক্লাস নেই।</td></tr>';
+}
+function addClass(){
+  var name=val('clName');
+  if(!name){alert('ক্লাসের নাম দিন।');return}
+  data.classes.push({id:uid(),name:name,section:val('clSection'),teacher:val('clTeacher'),fee:Number(val('clFee')||0)});
+  save();['clName','clSection','clTeacher','clFee'].forEach(function(i){$(i).value=''});
+  fillClassSelects();renderAll();alert('ক্লাস তৈরি হয়েছে।');
+}
+function deleteClass(id){if(confirm('এই ক্লাসটি মুছে ফেলবেন?')){data.classes=data.classes.filter(function(c){return c.id!==id});save();fillClassSelects();renderAll()}}
+
+/* Attendance */
+var attDraft={};
+function renderAttendance(){
+  var cls=$('atClass').value,date=$('atDate').value||todayStr();
+  var saved=data.attendance[date]||{};
+  var list=data.students.filter(function(s){return s.cls===cls});
+  attDraft={};
+  $('attList').innerHTML=list.length?list.map(function(s){
+    var cur=saved[s.id]||'present'; attDraft[s.id]=cur;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(s.name)+'</b> <small>(রোল '+esc(s.roll)+')</small></div><div>'+
+      '<button class="att-btn'+(cur==='present'?' sel-p':'')+'" onclick="setAtt(\''+s.id+'\',\'present\',this)">উপস্থিত</button>'+
+      '<button class="att-btn'+(cur==='absent'?' sel-a':'')+'" onclick="setAtt(\''+s.id+'\',\'absent\',this)">অনুপস্থিত</button>'+
+      '<button class="att-btn'+(cur==='late'?' sel-l':'')+'" onclick="setAtt(\''+s.id+'\',\'late\',this)">দেরি</button></div></div>';
+  }).join(''):'<p>এই ক্লাসে কোনো ছাত্রছাত্রী নেই।</p>';
+  var m=(date||todayStr()).slice(0,7),tally={};
+  Object.keys(data.attendance).forEach(function(d){
+    if(d.slice(0,7)!==m)return;
+    Object.keys(data.attendance[d]).forEach(function(sid){
+      tally[sid]=tally[sid]||{p:0,a:0,l:0};
+      if(data.attendance[d][sid]==='present')tally[sid].p++;
+      else if(data.attendance[d][sid]==='absent')tally[sid].a++;
+      else if(data.attendance[d][sid]==='late')tally[sid].l++;
+    });
+  });
+  $('attTally').innerHTML=data.students.map(function(s){
+    var t=tally[s.id]||{p:0,a:0,l:0};
+    return '<div style="padding:6px 0;border-bottom:1px solid var(--line)">'+esc(s.name)+' ('+esc(s.cls)+') — উপস্থিত '+t.p+' • অনুপস্থিত '+t.a+' • দেরি '+t.l+'</div>';
+  }).join('');
+}
+function setAtt(id,v,btn){
+  attDraft[id]=v;
+  var wrap=btn.parentElement;
+  wrap.querySelectorAll('.att-btn').forEach(function(b){b.classList.remove('sel-p','sel-a','sel-l')});
+  btn.classList.add(v==='present'?'sel-p':v==='absent'?'sel-a':'sel-l');
+}
+function saveAttendance(){
+  var date=$('atDate').value||todayStr();
+  data.attendance[date]=Object.assign({},data.attendance[date]||{},attDraft);
+  save();renderAll();alert('হাজিরা সংরক্ষণ হয়েছে।');
+}
+
+/* Fees */
+function renderFees(){
+  var cls=$('feeClass').value,month=$('feeMonth').value||monthStr();
+  var list=data.students.filter(function(s){return s.cls===cls});
+  var clsObj=data.classes.find(function(c){return c.name===cls});
+  var fee=clsObj?clsObj.fee:0,coll=0,due=list.length*fee;
+  list.forEach(function(s){if(data.fees[month]&&data.fees[month][s.id]==='paid')coll+=fee});
+  $('feeSummary').textContent='মাস: '+month+' • মোট: ৳'+due+' • আদায়: ৳'+coll+' • বাকি: ৳'+(due-coll);
+  $('feeList').innerHTML=list.length?list.map(function(s){
+    var paid=data.fees[month]&&data.fees[month][s.id]==='paid';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(s.name)+'</b> <small>(রোল '+esc(s.roll)+')</small><br><small>৳'+fee+'</small></div><button class="btn btn-small '+(paid?'btn-primary':'btn-secondary')+'" onclick="toggleFee(\''+s.id+'\',\''+month+'\')">'+(paid?'✅ Paid':'বাকি — Paid করুন')+'</button></div>';
+  }).join(''):'<p>এই ক্লাসে কোনো ছাত্রছাত্রী নেই।</p>';
+}
+function toggleFee(id,month){
+  data.fees[month]=data.fees[month]||{};
+  data.fees[month][id]=data.fees[month][id]==='paid'?'unpaid':'paid';
+  save();renderAll();
+}
+
+/* Results */
+function renderExams(){
+  $('exSelect').innerHTML=data.exams.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' — '+esc(e.subject)+' ('+esc(e.cls)+')</option>'}).join('');
+  renderExamMarks();
+}
+function addExam(){
+  var name=val('exName'),subject=val('exSubject'),cls=$('exClass').value;
+  if(!name||!subject){alert('পরীক্ষার নাম ও বিষয় দিন।');return}
+  data.exams.push({id:uid(),name:name,subject:subject,cls:cls,date:val('exDate'),full:Number(val('exFull')||100),marks:{}});
+  save();['exName','exSubject','exDate'].forEach(function(i){$(i).value=''});
+  renderAll();alert('পরীক্ষা তৈরি হয়েছে।');
+}
+function renderExamMarks(){
+  var ex=data.exams.find(function(e){return e.id===$('exSelect').value});
+  if(!ex){$('examMarks').innerHTML='<p>এখনো কোনো পরীক্ষা তৈরি হয়নি।</p>';return}
+  var list=data.students.filter(function(s){return s.cls===ex.cls});
+  var total=0,count=0;
+  list.forEach(function(s){var m=ex.marks[s.id];if(m!=null&&m!==''){total+=Number(m);count++}});
+  var avg=count?(total/count).toFixed(1):'—';
+  $('examMarks').innerHTML='<p style="margin:10px 0"><b>'+esc(ex.name)+'</b> • '+esc(ex.subject)+' • পূর্ণ নম্বর '+ex.full+' • ক্লাস গড়: <b>'+avg+'</b></p>'+
+    (list.length?list.map(function(s){
+      var m=ex.marks[s.id];
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(s.name)+'</b> <small>(রোল '+esc(s.roll)+')</small></div><input type="number" style="width:110px" value="'+(m==null?'':m)+'" onchange="setMark(\''+ex.id+'\',\''+s.id+'\',this.value)" placeholder="নম্বর"></div>';
+    }).join(''):'<p>এই ক্লাসে কোনো ছাত্রছাত্রী নেই।</p>');
+}
+function setMark(exId,sid,v){
+  var ex=data.exams.find(function(e){return e.id===exId});
+  if(!ex)return;
+  if(v===''||v==null)delete ex.marks[sid];else ex.marks[sid]=Number(v);
+  save();renderExamMarks();renderDashboard();
+}
+
+/* Notices */
+function renderNotices(){
+  $('noticeList').innerHTML=data.notices.length?data.notices.map(function(n){
+    return '<div class="notice-item"><b>'+esc(n.title)+'</b><br><small>'+esc(n.date)+'</small><br>'+esc(n.message)+'<br><button class="btn btn-small btn-danger" onclick="deleteNotice(\''+n.id+'\')">মুছুন</button></div>';
+  }).join(''):'<p>কোনো নোটিশ নেই।</p>';
+}
+function addNotice(){
+  var title=val('ntTitle');
+  if(!title){alert('শিরোনাম দিন।');return}
+  data.notices.unshift({id:uid(),title:title,message:val('ntMsg'),date:val('ntDate')||todayStr()});
+  save();['ntTitle','ntMsg','ntDate'].forEach(function(i){$(i).value=''});
+  renderAll();alert('নোটিশ প্রকাশ হয়েছে।');
+}
+function deleteNotice(id){if(confirm('এই নোটিশটি মুছে ফেলবেন?')){data.notices=data.notices.filter(function(n){return n.id!==id});save();renderAll()}}
+
+/* Admission */
+var adFilter='All';
+function setAdFilter(f){adFilter=f;renderAdmissions()}
+function submitAdmission(){
+  var name=val('adName'),guardian=val('adGuardian'),phone=val('adPhone'),cls=val('adClass');
+  if(!name||!guardian||!phone||!cls){alert('নাম, অভিভাবকের নাম, ফোন ও ভর্তিচ্ছু ক্লাস অবশ্যই দিন।');return}
+  data.admissions.unshift({id:uid(),name:name,dob:val('adDob'),gender:$('adGender').value,cls:cls,guardian:guardian,phone:phone,email:val('adEmail'),address:val('adAddress'),prev:val('adPrev'),message:val('adMsg'),status:'Pending',date:todayStr()});
+  save();['adName','adDob','adClass','adGuardian','adPhone','adEmail','adAddress','adPrev','adMsg'].forEach(function(i){$(i).value=''});
+  renderAll();alert('আবেদন জমা হয়েছে। ধন্যবাদ!');
+}
+function renderAdmissions(){
+  var list=data.admissions.filter(function(a){return adFilter==='All'||a.status===adFilter});
+  $('admissionList').innerHTML=list.length?list.map(function(a){
+    var badge=a.status==='Pending'?'badge-pending':a.status==='Approved'?'badge-approved':'badge-rejected';
+    return '<div class="notice-item"><b>'+esc(a.name)+'</b> <span class="badge '+badge+'">'+a.status+'</span><br><small>ক্লাস: '+esc(a.cls)+' • '+esc(a.gender)+' • জন্ম: '+esc(a.dob||'—')+' • '+esc(a.date)+'</small><br>অভিভাবক: '+esc(a.guardian)+' ('+esc(a.phone)+')<br>'+esc(a.address||'')+(a.prev?'<br>পূর্ববর্তী স্কুল: '+esc(a.prev):'')+(a.message?'<br>বার্তা: '+esc(a.message):'')+
+    '<br>'+(a.status==='Pending'?'<button class="btn btn-small btn-primary" onclick="approveAdmission(\''+a.id+'\')">✅ Approve ও ভর্তি করুন</button><button class="btn btn-small btn-danger" onclick="rejectAdmission(\''+a.id+'\')">Reject</button>':'')+
+    '<button class="btn btn-small btn-danger" onclick="deleteAdmission(\''+a.id+'\')">মুছুন</button></div>';
+  }).join(''):'<p>কোনো আবেদন নেই।</p>';
+}
+function approveAdmission(id){
+  var a=data.admissions.find(function(x){return x.id===id});
+  if(!a)return;
+  if(!data.classes.some(function(c){return c.name===a.cls})){
+    data.classes.push({id:uid(),name:a.cls,section:'A',teacher:'',fee:300});
+  }
+  var maxRoll=0;
+  data.students.filter(function(s){return s.cls===a.cls}).forEach(function(s){if(s.roll>maxRoll)maxRoll=s.roll});
+  data.students.push({id:uid(),name:a.name,roll:maxRoll+1,cls:a.cls,dob:a.dob,guardian:a.guardian,phone:a.phone,address:a.address,admit:todayStr(),photo:''});
+  a.status='Approved';
+  save();fillClassSelects();renderAll();alert(a.name+' ভর্তি হয়েছে (রোল '+(maxRoll+1)+')।');
+}
+function rejectAdmission(id){var a=data.admissions.find(function(x){return x.id===id});if(a){a.status='Rejected';save();renderAll()}}
+function deleteAdmission(id){if(confirm('এই আবেদনটি মুছে ফেলবেন?')){data.admissions=data.admissions.filter(function(a){return a.id!==id});save();renderAll()}}
+
+/* Data management */
+function clearAllData(){
+  if(!confirm('সব ডেটা (ছাত্র, শিক্ষক, ক্লাস, হাজিরা, ফি, রেজাল্ট, নোটিশ, আবেদন) মুছে ফেলবেন?'))return;
+  localStorage.removeItem(KEY);
+  data={classes:[],teachers:[],students:[],attendance:{},fees:{},exams:[],notices:[],admissions:[]};
+  save();fillClassSelects();renderAll();alert('সব ডেটা মোছা হয়েছে।');
+}
+function resetSampleData(){
+  if(!confirm('নমুনা ডেটা ফিরিয়ে আনবেন? বর্তমান ডেটা বদলে যাবে।'))return;
+  data=seedData();save();fillClassSelects();renderAll();alert('নমুনা ডেটা ফিরিয়ে আনা হয়েছে।');
+}
+
+/* Render all */
+function renderAll(){
+  renderDashboard();renderStudents();renderTeachers();renderClasses();
+  renderAttendance();renderFees();renderExams();renderNotices();renderAdmissions();
+}
+$('atDate').value=todayStr();
+$('feeMonth').value=monthStr();
+fillClassSelects();
+renderAll();
+</script>
+</body>
+</html>
