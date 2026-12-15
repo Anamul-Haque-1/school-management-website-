@@ -110,6 +110,11 @@ html[data-theme="dark"] .dist-bar{background:#264233}
 #qrReader{max-width:420px;margin:12px auto}
 #qrMsg{text-align:center;font-weight:700;font-size:1.1rem;min-height:28px;margin:10px 0}
 @media print{.qr-card{page-break-inside:avoid}}
+#qrAuto{position:fixed;inset:0;background:#0b2e1f;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center}
+#qrAuto h2{color:#fff;margin:0}
+#qrAutoReader{width:min(92vw,440px)}
+#qrAutoMsg{color:#fff;font-size:1.6rem;font-weight:700;min-height:64px}
+#qrAutoCount{color:#bfe9d2;font-size:1.05rem}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -125,6 +130,12 @@ html[data-theme="dark"] .dist-bar{background:#264233}
 <button class="btn" id="qrStopBtn" onclick="stopQrScan()" style="display:none">⏹️ ক্যামেরা বন্ধ করুন</button>
 <div id="qrReader"></div><div id="qrMsg"></div>
 <h4>আজ স্ক্যানে হাজিরা হয়েছে:</h4><div id="qrToday"></div>
+<hr style="margin:16px 0"><h4>🤖 অটো হাজিরা মোড (গেটে বসানোর জন্য)</h4>
+<p>ফোনটা গেটে রেখে এই মোড চালু করে দিলে আর কিছু চাপতে হবে না — ছাত্র শুধু QR কার্ড দেখালেই নামসহ বড় করে "উপস্থিত" দেখাবে, শব্দ হবে, সঙ্গে সঙ্গে পরের জনের জন্য তৈরি।</p>
+<button class="btn btn-primary" onclick="startAutoMode()">🤖 অটো মোড চালু করুন</button>
+<div id="qrAuto"><h2>📷 QR কার্ড দেখান</h2><div id="qrAutoReader"></div>
+<div id="qrAutoMsg">ক্যামেরার সামনে কার্ড ধরুন…</div><div id="qrAutoCount"></div>
+<button class="btn" onclick="stopAutoMode()">⏹️ অটো মোড বন্ধ করুন</button></div>
 <hr style="margin:16px 0"><p><b>ক্যামেরা কাজ না করলে:</b> ক্লাস ও রোল দিয়ে হাজিরা দিন</p>
 <div class="form-row"><div><label>ক্লাস</label><select id="qrMClass"></select></div>
 <div><label>রোল</label><input id="qrMRoll" type="number" placeholder="রোল নম্বর"></div></div>
@@ -230,14 +241,16 @@ if(typeof QRCode==="undefined"){box.innerHTML='<div class="card"><p>QR কোড
 sts.forEach(function(s){new QRCode(document.getElementById("qr-"+s.id),{text:"ORB-STU:"+s.id,width:130,height:130,correctLevel:QRCode.CorrectLevel.M})})}
 function renderQrToday(){var box=$("qrToday");if(!box)return;var t=todayStr(),day=(data.attendance||{})[t]||{};
 var list=data.students.filter(function(s){return day[s.id]==="present"});
+var ac=$("qrAutoCount");if(ac)ac.textContent="আজ মোট উপস্থিত: "+list.length+" জন";
 box.innerHTML=list.length?list.map(function(s){return '<p>✅ '+esc(s.name)+' ('+esc(s.cls)+', রোল '+esc(s.roll)+')</p>'}).join(""):'<p>এখনো কেউ স্ক্যানে হাজিরা দেয়নি।</p>'}
 function markPresentById(id){var st=data.students.find(function(s){return s.id===id});
 if(!st){$("qrMsg").textContent="❌ এই QR কোডের ছাত্র পাওয়া যায়নি।";return false}
 var t=todayStr();if(!data.attendance)data.attendance={};if(!data.attendance[t])data.attendance[t]={};
-if(data.attendance[t][st.id]==="present"){$("qrMsg").textContent="ℹ️ "+st.name+" (রোল "+st.roll+") ইতিমধ্যে হাজিরা দিয়েছে।";return false}
+if(data.attendance[t][st.id]==="present"){$("qrMsg").textContent="ℹ️ "+st.name+" (রোল "+st.roll+") ইতিমধ্যে হাজিরা দিয়েছে।";var am2=$("qrAutoMsg");if(am2)am2.innerHTML="ℹ️ ইতিমধ্যে হাজিরা হয়েছে<br>"+esc(st.name);return false}
 data.attendance[t][st.id]="present";save();
 $("qrMsg").textContent="✅ হাজিরা হয়েছে: "+st.name+" ("+st.cls+", রোল "+st.roll+")";
-if(navigator.vibrate)navigator.vibrate(120);
+if(navigator.vibrate)navigator.vibrate(120);qrBeep();
+var am=$("qrAutoMsg");if(am)am.innerHTML="✅ উপস্থিত<br>"+esc(st.name)+"<br><span style=\"font-size:1.05rem\">"+esc(st.cls)+" • রোল "+esc(st.roll)+"</span>";
 renderQrToday();if(typeof renderAttendance==="function")renderAttendance();
 return true}
 function onQrScan(text){var now=Date.now();
@@ -256,6 +269,24 @@ function manualQrPresent(){var cls=$("qrMClass").value,roll=Number(val("qrMRoll"
 var st=data.students.find(function(s){return s.cls===cls&&s.roll===roll});
 if(!st){$("qrMsg").textContent="❌ এই রোলের ছাত্র এই ক্লাসে পাওয়া যায়নি।";return}
 markPresentById(st.id)}
+var qrAutoScanner=null,qrWakeLock=null;
+function qrBeep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+var ctx=qrBeep.ctx||(qrBeep.ctx=new C()),o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
+g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
+o.start();o.stop(ctx.currentTime+.36)}catch(e){}}
+function startAutoMode(){if(typeof Html5Qrcode==="undefined"){$("qrMsg").textContent="স্ক্যানার লোড হয়নি — ইন্টারনেট পরীক্ষা করুন।";return}
+stopQrScan();
+$("qrAuto").style.display="flex";
+$("qrAutoMsg").textContent="ক্যামেরার সামনে কার্ড ধরুন…";
+renderQrToday();
+try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){qrWakeLock=w}).catch(function(){})}catch(e){}
+qrAutoScanner=new Html5Qrcode("qrAutoReader");
+qrAutoScanner.start({facingMode:"environment"},{fps:10,qrbox:260},onQrScan,function(){})
+.catch(function(){$("qrAutoMsg").textContent="❌ ক্যামেরা চালু করা যায়নি। অনুমতি Allow করুন।"})}
+function stopAutoMode(){if(qrAutoScanner){qrAutoScanner.stop().catch(function(){});qrAutoScanner=null}
+if(qrWakeLock){try{qrWakeLock.release()}catch(e){}qrWakeLock=null}
+$("qrAuto").style.display="none";renderQrToday()}
 function toggleTheme(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("orb-theme",t)}catch(e){}var b=document.getElementById("themeToggle");if(b)b.textContent=t==="dark"?"\u2600\uFE0F":"\uD83C\uDF19"}
 (function(){var t="light";try{t=localStorage.getItem("orb-theme")||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t);var b=document.getElementById("themeToggle");if(b)b.textContent=t==="dark"?"\u2600\uFE0F":"\uD83C\uDF19"})()
 function updateClock(){var e=document.getElementById("liveClock");if(!e)return;var d=new Date();try{e.textContent="\uD83D\uDD50 "+d.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" \u2022 "+d.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"})}catch(err){e.textContent=""}}updateClock();setInterval(updateClock,30000);
