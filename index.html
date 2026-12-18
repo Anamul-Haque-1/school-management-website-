@@ -306,8 +306,11 @@ function parseStudentText(rawText,classNames){
     var ordBn={"প্রথম":1,"দ্বিতীয়":2,"তৃতীয়":3,"চতুর্থ":4,"পঞ্চম":5,"ষষ্ঠ":6,"সপ্তম":7,"অষ্টম":8,"নবম":9,"দশম":10,"একাদশ":11,"দ্বাদশ":12};
     var ordEn={"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12};
     var num=null;
-    var numMatch=bnDigitsToEn(out.classRaw).match(/\d+/);
-    if(numMatch)num=parseInt(numMatch[0],10);
+    var numMatches=bnDigitsToEn(out.classRaw).match(/\d+/g)||[];
+    for(var nm=numMatches.length-1;nm>=0;nm--){
+      var nv=parseInt(numMatches[nm],10);
+      if(nv>=1&&nv<=12){num=nv;break}
+    }
     if(num===null){for(var k in ordBn){if(out.classRaw.indexOf(k)>=0){num=ordBn[k];break}}}
     if(num===null){var lowRaw=out.classRaw.toLowerCase();for(var k2 in ordEn){if(lowRaw.indexOf(k2)>=0){num=ordEn[k2];break}}}
     var names=classNames||[];
@@ -412,7 +415,7 @@ async function scanStudentPhoto(input){
   var status=$("sScanStatus");
   try{
     var classNames=data.classes.map(function(c){return c.name});
-    var scanned=await ocrReadImage(file,status,function(text){return parseStudentText(text,classNames)},function(info){return !info.phone});
+    var scanned=await ocrReadImage(file,status,function(text){return parseStudentText(text,classNames)},function(info){return !info.phone||!info.roll||!info.cls});
     $("sScanText").textContent=scanned.text;
     $("sScanDetails").style.display=scanned.text?"block":"none";
     var info=scanned.info;
