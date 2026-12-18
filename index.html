@@ -119,7 +119,17 @@ html[data-theme="dark"] .dist-bar{background:#264233}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-</head><body><header><h1>🏫 অন্য রকম বিদ্যানিকেতন</h1><p>Onno Rokom Bidyaniketon • Poranpur, Kazipur, Sirajganj • Estd. 2005 • শিক্ষাবর্ষ ২০২৬</p><div id="liveClock" class="live-clock"></div><button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="ডার্ক মোড">🌙</button></header><nav id="tabs"><button data-tab="home" class="active">🏠 ড্যাশবোর্ড</button><button data-tab="students">👩‍🎓 ছাত্রছাত্রী</button><button data-tab="teachers">👨‍🏫 শিক্ষক</button><button data-tab="classes">📚 ক্লাস</button><button data-tab="attendance">✅ হাজিরা</button><button data-tab="fees">💰 ফি</button><button data-tab="results">📝 রেজাল্ট</button><button data-tab="result">🔍 ফলাফল দেখুন</button><button data-tab="notices">📢 নোটিশ</button><button data-tab="admission">📝 ভর্তি ফর্ম</button><button data-tab="guardian">👨‍👩‍👧 অভিভাবক</button><button data-tab="routine">🗓️ রুটিন</button><button data-tab="report">📋 রিপোর্ট কার্ড</button><button data-tab="qr">📷 QR হাজিরা</button></nav><main><section id="tab-home" class="active"><h2>ড্যাশবোর্ড</h2><div class="note">ℹ️ নমুনা তথ্য: প্রথমবার খুললে ২টি ক্লাস, ৩ জন শিক্ষক ও ৫ জন ছাত্রছাত্রীর নমুনা ডেটা দেখাবে। সব তথ্য এখন ক্লাউডে (Supabase) সংরক্ষিত থাকে — যেকোনো ফোন বা ব্রাউজার থেকে একই ডেটা দেখা যাবে। নিচের "সব ডেটা মুছুন" বোতামে সব মুছে ফেলা যাবে।</div><div class="grid" id="dashStats"></div><div class="card"><h3>📅 আজকের হাজিরা</h3><div id="dashAttendance">—</div></div><div class="card"><h3>💰 এই মাসের ফি</h3><div id="dashFees">—</div></div><div class="card"><h3>📢 সর্বশেষ নোটিশ</h3><div id="dashNotices">—</div></div><div class="card"><h3>⚙️ ডেটা ব্যবস্থাপনা</h3><p style="color:var(--muted)">সব তথ্য ক্লাউডে (Supabase) সংরক্ষিত থাকে — যেকোনো ডিভাইস থেকে একই ডেটা দেখা যাবে।</p><p id="syncStatus" style="color:var(--muted)">☁️ ক্লাউডের সাথে যুক্ত হচ্ছে…</p><button class="btn btn-danger" onclick="clearAllData()">🗑️ সব ডেটা মুছুন</button><button class="btn btn-secondary" onclick="resetSampleData()">🔄 নমুনা ডেটা ফিরিয়ে আনুন</button></div></section><section id="tab-students"><h2>ছাত্রছাত্রী</h2><div class="card"><h3>➕ নতুন ছাত্রছাত্রী যোগ করুন</h3><div class="form-row"><div><label>নাম *</label><input id="stName" placeholder="যেমন: রাফি হাসান"></div><div><label>রোল *</label><input id="stRoll" type="number" placeholder="যেমন: 1"></div></div><div class="form-row"><div><label>ক্লাস *</label><select id="stClass"></select></div><div><label>জন্ম তারিখ</label><input id="stDob" type="date"></div></div><div class="form-row"><div><label>অভিভাবকের নাম</label><input id="stGuardian" placeholder="অভিভাবকের নাম"></div><div><label>অভিভাবকের ফোন</label><input id="stPhone" type="tel" placeholder="01XXXXXXXXX"></div></div><label>ঠিকানা</label><input id="stAddress" placeholder="গ্রাম, উপজেলা, জেলা"><div class="form-row"><div><label>ভর্তির তারিখ</label><input id="stAdmit" type="date"></div><div><label>ছবি (ঐচ্ছিক)</label><input id="stPhoto" type="file" accept="image/*"></div></div><button class="btn btn-primary" onclick="addStudent()">✅ ছাত্রছাত্রী যোগ করুন</button></div><div class="card"><h3>ছাত্রছাত্রীর তালিকা</h3><input id="stSearch" placeholder="🔍 নাম / রোল / ক্লাস দিয়ে খুঁজুন…" oninput="renderStudents()"><div class="table-wrap"><table><thead><tr><th>ছবি</th><th>নাম</th><th>রোল</th><th>ক্লাস</th><th>অভিভাবক</th><th></th></tr></thead><tbody id="studentList"></tbody></table></div></div></section><section id="tab-teachers"><h2>শিক্ষক</h2><div class="card"><h3>➕ নতুন শিক্ষক যোগ করুন</h3>
+</head><body><header><h1>🏫 অন্য রকম বিদ্যানিকেতন</h1><p>Onno Rokom Bidyaniketon • Poranpur, Kazipur, Sirajganj • Estd. 2005 • শিক্ষাবর্ষ ২০২৬</p><div id="liveClock" class="live-clock"></div><button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="ডার্ক মোড">🌙</button></header><nav id="tabs"><button data-tab="home" class="active">🏠 ড্যাশবোর্ড</button><button data-tab="students">👩‍🎓 ছাত্রছাত্রী</button><button data-tab="teachers">👨‍🏫 শিক্ষক</button><button data-tab="classes">📚 ক্লাস</button><button data-tab="attendance">✅ হাজিরা</button><button data-tab="fees">💰 ফি</button><button data-tab="results">📝 রেজাল্ট</button><button data-tab="result">🔍 ফলাফল দেখুন</button><button data-tab="notices">📢 নোটিশ</button><button data-tab="admission">📝 ভর্তি ফর্ম</button><button data-tab="guardian">👨‍👩‍👧 অভিভাবক</button><button data-tab="routine">🗓️ রুটিন</button><button data-tab="report">📋 রিপোর্ট কার্ড</button><button data-tab="qr">📷 QR হাজিরা</button></nav><main><section id="tab-home" class="active"><h2>ড্যাশবোর্ড</h2><div class="note">ℹ️ নমুনা তথ্য: প্রথমবার খুললে ২টি ক্লাস, ৩ জন শিক্ষক ও ৫ জন ছাত্রছাত্রীর নমুনা ডেটা দেখাবে। সব তথ্য এখন ক্লাউডে (Supabase) সংরক্ষিত থাকে — যেকোনো ফোন বা ব্রাউজার থেকে একই ডেটা দেখা যাবে। নিচের "সব ডেটা মুছুন" বোতামে সব মুছে ফেলা যাবে।</div><div class="grid" id="dashStats"></div><div class="card"><h3>📅 আজকের হাজিরা</h3><div id="dashAttendance">—</div></div><div class="card"><h3>💰 এই মাসের ফি</h3><div id="dashFees">—</div></div><div class="card"><h3>📢 সর্বশেষ নোটিশ</h3><div id="dashNotices">—</div></div><div class="card"><h3>⚙️ ডেটা ব্যবস্থাপনা</h3><p style="color:var(--muted)">সব তথ্য ক্লাউডে (Supabase) সংরক্ষিত থাকে — যেকোনো ডিভাইস থেকে একই ডেটা দেখা যাবে।</p><p id="syncStatus" style="color:var(--muted)">☁️ ক্লাউডের সাথে যুক্ত হচ্ছে…</p><button class="btn btn-danger" onclick="clearAllData()">🗑️ সব ডেটা মুছুন</button><button class="btn btn-secondary" onclick="resetSampleData()">🔄 নমুনা ডেটা ফিরিয়ে আনুন</button></div></section><section id="tab-students"><h2>ছাত্রছাত্রী</h2><div class="card"><h3>➕ নতুন ছাত্রছাত্রী যোগ করুন</h3>
+<div style="border:2px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:14px">
+<h4 style="margin:0 0 6px">📷 ছবি স্ক্যান করে ছাত্রছাত্রী যোগ করুন</h4>
+<p style="color:var(--muted);margin:0 0 10px">ভর্তি ফর্ম, আইডি কার্ড বা জন্ম সনদের ছবি তুলুন বা বেছে নিন — ছবির লেখা পড়ে নাম, রোল, ক্লাস, জন্ম তারিখ, অভিভাবকের নাম ও ফোন, ঠিকানা ও ভর্তির তারিখ নিজে থেকে নিচের ঘরগুলোতে বসে যাবে। বসার পর একবার দেখে ঠিক করে তারপর "ছাত্রছাত্রী যোগ করুন" চাপুন। প্রথমবার স্ক্যানে ইন্টারনেট লাগবে ও একটু সময় লাগতে পারে।</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<label class="btn btn-primary" style="cursor:pointer">📷 ছবি তুলুন<input id="sScanCamera" type="file" accept="image/*" capture="environment" style="display:none" onchange="scanStudentPhoto(this)"></label>
+<label class="btn btn-secondary" style="cursor:pointer">🖼️ গ্যালারি থেকে নিন<input id="sScanGallery" type="file" accept="image/*" style="display:none" onchange="scanStudentPhoto(this)"></label>
+</div>
+<div id="sScanStatus" style="margin-top:10px;font-weight:700"></div>
+<details id="sScanDetails" style="display:none;margin-top:8px"><summary style="cursor:pointer;color:var(--muted)">স্ক্যানে পড়া লেখা দেখুন</summary><pre id="sScanText" style="white-space:pre-wrap;background:rgba(127,127,127,.12);padding:10px;border-radius:8px;font-size:.85rem"></pre></details>
+</div><div class="form-row"><div><label>নাম *</label><input id="stName" placeholder="যেমন: রাফি হাসান"></div><div><label>রোল *</label><input id="stRoll" type="number" placeholder="যেমন: 1"></div></div><div class="form-row"><div><label>ক্লাস *</label><select id="stClass"></select></div><div><label>জন্ম তারিখ</label><input id="stDob" type="date"></div></div><div class="form-row"><div><label>অভিভাবকের নাম</label><input id="stGuardian" placeholder="অভিভাবকের নাম"></div><div><label>অভিভাবকের ফোন</label><input id="stPhone" type="tel" placeholder="01XXXXXXXXX"></div></div><label>ঠিকানা</label><input id="stAddress" placeholder="গ্রাম, উপজেলা, জেলা"><div class="form-row"><div><label>ভর্তির তারিখ</label><input id="stAdmit" type="date"></div><div><label>ছবি (ঐচ্ছিক)</label><input id="stPhoto" type="file" accept="image/*"></div></div><button class="btn btn-primary" onclick="addStudent()">✅ ছাত্রছাত্রী যোগ করুন</button></div><div class="card"><h3>ছাত্রছাত্রীর তালিকা</h3><input id="stSearch" placeholder="🔍 নাম / রোল / ক্লাস দিয়ে খুঁজুন…" oninput="renderStudents()"><div class="table-wrap"><table><thead><tr><th>ছবি</th><th>নাম</th><th>রোল</th><th>ক্লাস</th><th>অভিভাবক</th><th></th></tr></thead><tbody id="studentList"></tbody></table></div></div></section><section id="tab-teachers"><h2>শিক্ষক</h2><div class="card"><h3>➕ নতুন শিক্ষক যোগ করুন</h3>
 <div style="border:2px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:14px">
 <h4 style="margin:0 0 6px">📷 ছবি স্ক্যান করে শিক্ষক যোগ করুন</h4>
 <p style="color:var(--muted);margin:0 0 10px">শিক্ষকের আইডি কার্ড, সিভি বা ফর্মের ছবি তুলুন বা বেছে নিন — ছবির লেখা পড়ে নাম, বিষয়, ফোন, ইমেইল, যোগ্যতা ও যোগদানের তারিখ নিজে থেকে নিচের ঘরগুলোতে বসে যাবে। বসার পর একবার দেখে ঠিক করে তারপর "শিক্ষক যোগ করুন" চাপুন। প্রথমবার স্ক্যানে ইন্টারনেট লাগবে ও একটু সময় লাগতে পারে।</p>
@@ -162,7 +172,7 @@ function scanLabelValue(lines,labels){
       var idx=line.toLowerCase().indexOf(lab.toLowerCase());
       if(idx<0)continue;
       var rest=cleanScanValue(line.slice(idx+lab.length));
-      if(rest&&rest.length>1)return rest;
+      if(rest)return rest;
       if(i+1<lines.length&&cleanScanValue(lines[i+1]))return cleanScanValue(lines[i+1]);
     }
   }
@@ -258,45 +268,128 @@ function prepareScanImage(file){
     img.src=url;
   });
 }
+function extractDateISO(src){
+  var s=bnDigitsToEn(src||"");
+  var dm=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  var iso="";
+  if(dm)iso=dm[1]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[3]).slice(-2);
+  else{
+    dm=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+    if(dm)iso=dm[3]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[1]).slice(-2);
+  }
+  if(iso){
+    var dp=iso.split("-"),yy=+dp[0],mm=+dp[1],dd=+dp[2];
+    if(yy<1950||yy>2100||mm<1||mm>12||dd<1||dd>31)iso="";
+  }
+  return iso;
+}
+function parseStudentText(rawText,classNames){
+  var text=String(rawText||"");
+  var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(function(l){return l.length>0});
+  var out={name:"",roll:"",cls:"",classRaw:"",dob:"",guardian:"",phone:"",address:"",admit:""};
+  out.guardian=scanLabelValue(lines,["অভিভাবকের নাম","Guardian Name","পিতার নাম","Father's Name","Father Name","অভিভাবক","Guardian"]);
+  out.name=scanLabelValue(lines,["ছাত্রছাত্রীর নাম","ছাত্রের নাম","ছাত্রীর নাম","শিক্ষার্থীর নাম","Student Name"]);
+  if(!out.name){
+    for(var i=0;i<lines.length;i++){
+      var low=lines[i].toLowerCase();
+      if(low.indexOf("নাম")<0&&low.indexOf("name")<0)continue;
+      if(/অভিভাবক|guardian|পিতা|মাতা|father|mother/.test(low))continue;
+      var v=scanLabelValue([lines[i],lines[i+1]||""],["নাম","Name"]);
+      if(v){out.name=v;break}
+    }
+  }
+  var rollRaw=scanLabelValue(lines,["রোল নম্বর","রোল","Roll No","Roll Number","Roll"]);
+  var rollMatch=bnDigitsToEn(rollRaw).match(/\d+/);
+  if(rollMatch)out.roll=String(parseInt(rollMatch[0],10));
+  out.classRaw=scanLabelValue(lines,["ক্লাস","শ্রেণি","Class"]);
+  if(out.classRaw){
+    var ordBn={"প্রথম":1,"দ্বিতীয়":2,"তৃতীয়":3,"চতুর্থ":4,"পঞ্চম":5,"ষষ্ঠ":6,"সপ্তম":7,"অষ্টম":8,"নবম":9,"দশম":10,"একাদশ":11,"দ্বাদশ":12};
+    var ordEn={"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12};
+    var num=null;
+    var numMatch=bnDigitsToEn(out.classRaw).match(/\d+/);
+    if(numMatch)num=parseInt(numMatch[0],10);
+    if(num===null){for(var k in ordBn){if(out.classRaw.indexOf(k)>=0){num=ordBn[k];break}}}
+    if(num===null){var lowRaw=out.classRaw.toLowerCase();for(var k2 in ordEn){if(lowRaw.indexOf(k2)>=0){num=ordEn[k2];break}}}
+    var names=classNames||[];
+    for(var c=0;c<names.length;c++){
+      if(names[c].toLowerCase()===out.classRaw.toLowerCase()){out.cls=names[c];break}
+    }
+    if(!out.cls&&num!==null){
+      for(var c2=0;c2<names.length;c2++){
+        var cm=bnDigitsToEn(names[c2]).match(/\d+/);
+        if(cm&&parseInt(cm[0],10)===num){out.cls=names[c2];break}
+      }
+    }
+  }
+  out.dob=extractDateISO(scanLabelValue(lines,["জন্ম তারিখ","জন্মতারিখ","Date of Birth","DOB"]));
+  out.admit=extractDateISO(scanLabelValue(lines,["ভর্তির তারিখ","ভর্তি তারিখ","Admission Date","Date of Admission"]));
+  out.address=scanLabelValue(lines,["ঠিকানা","Address"]);
+  var phoneMatch=bnDigitsToEn(text).match(/(?:\+?880[\s\-]?|0)1[3-9][\d\s\-]{7,}\d/);
+  if(phoneMatch){
+    var d=phoneMatch[0].replace(/\D/g,"");
+    if(d.indexOf("880")===0)d="0"+d.slice(3);
+    if(d.length>=11)out.phone=d.slice(0,11);
+  }
+  if(!out.name){
+    var skipWords=["বিদ্যানিকেতন","স্কুল","কলেজ","মাদ্রাসা","School","College","Madrasa","আইডি","ID Card","পরিচয়পত্র","ভর্তি ফর্ম","Admission","Form","ফর্ম","জন্ম সনদ","Birth Certificate","অভিভাবক","Guardian"];
+    for(var n=0;n<lines.length;n++){
+      var cand=cleanScanValue(lines[n]);
+      var words=cand.split(/\s+/);
+      if(words.length<2||words.length>5)continue;
+      if(/\d|@/.test(bnDigitsToEn(cand)))continue;
+      var bad=false;
+      skipWords.forEach(function(w){if(cand.toLowerCase().indexOf(w.toLowerCase())>=0)bad=true});
+      if(bad)continue;
+      out.name=cand;break;
+    }
+  }
+  ["name","guardian","address","classRaw"].forEach(function(k){
+    out[k]=cleanScanValue(out[k]).slice(0,100);
+  });
+  if(/^\d+$/.test(out.name))out.name="";
+  return out;
+}
+async function ocrReadImage(file,status,parseFn,needsSecondPass){
+  if(typeof Tesseract==="undefined")throw new Error("no-ocr");
+  status.textContent="⏳ ছবি পড়া হচ্ছে… প্রথমবার একটু সময় লাগতে পারে।";
+  if(!ocrWorker){
+    ocrWorker=await Tesseract.createWorker("ben+eng",1,{
+      logger:function(m){
+        if(m&&m.status==="recognizing text"&&typeof m.progress==="number"){
+          status.textContent="⏳ ছবির লেখা পড়া হচ্ছে… "+Math.round(m.progress*100)+"%";
+        }
+      }
+    });
+  }
+  var image=await prepareScanImage(file);
+  var result=await ocrWorker.recognize(image);
+  var text=(result&&result.data&&result.data.text)||"";
+  var info=parseFn(text);
+  if(needsSecondPass(info)){
+    status.textContent="⏳ ফোন/ইমেইলের জন্য ইংরেজি লেখা আবার পড়া হচ্ছে…";
+    try{
+      if(!ocrWorkerEng)ocrWorkerEng=await Tesseract.createWorker("eng",1,{});
+      var resultEn=await ocrWorkerEng.recognize(image);
+      var textEn=(resultEn&&resultEn.data&&resultEn.data.text)||"";
+      var infoEn=parseFn(textEn);
+      Object.keys(info).forEach(function(k){
+        if(!info[k]&&infoEn[k])info[k]=infoEn[k];
+      });
+      if(textEn)text=text+"\n--- English scan ---\n"+textEn;
+    }catch(e2){ocrWorkerEng=null}
+  }
+  return {text:text,info:info};
+}
 async function scanTeacherPhoto(input){
   var file=input.files&&input.files[0];
   input.value="";
   if(!file)return;
   var status=$("tScanStatus");
-  if(typeof Tesseract==="undefined"){
-    status.textContent="⚠️ স্ক্যানের সুবিধা লোড হয়নি। ইন্টারনেট চালু করে পেজটা আবার খুলে চেষ্টা করুন।";
-    return;
-  }
-  status.textContent="⏳ ছবি পড়া হচ্ছে… প্রথমবার একটু সময় লাগতে পারে।";
   try{
-    if(!ocrWorker){
-      ocrWorker=await Tesseract.createWorker("ben+eng",1,{
-        logger:function(m){
-          if(m&&m.status==="recognizing text"&&typeof m.progress==="number"){
-            status.textContent="⏳ ছবির লেখা পড়া হচ্ছে… "+Math.round(m.progress*100)+"%";
-          }
-        }
-      });
-    }
-    var image=await prepareScanImage(file);
-    var result=await ocrWorker.recognize(image);
-    var text=(result&&result.data&&result.data.text)||"";
-    var info=parseTeacherText(text);
-    if(!info.email||!info.phone){
-      status.textContent="⏳ ইমেইল/ফোনের জন্য ইংরেজি লেখা আবার পড়া হচ্ছে…";
-      try{
-        if(!ocrWorkerEng)ocrWorkerEng=await Tesseract.createWorker("eng",1,{});
-        var resultEn=await ocrWorkerEng.recognize(image);
-        var textEn=(resultEn&&resultEn.data&&resultEn.data.text)||"";
-        var infoEn=parseTeacherText(textEn);
-        ["email","phone","name","subject","qualification","joining"].forEach(function(k){
-          if(!info[k]&&infoEn[k])info[k]=infoEn[k];
-        });
-        if(textEn)text=text+"\n--- English scan ---\n"+textEn;
-      }catch(e2){ocrWorkerEng=null}
-    }
-    $("tScanText").textContent=text;
-    $("tScanDetails").style.display=text?"block":"none";
+    var scanned=await ocrReadImage(file,status,parseTeacherText,function(info){return !info.email||!info.phone});
+    $("tScanText").textContent=scanned.text;
+    $("tScanDetails").style.display=scanned.text?"block":"none";
+    var info=scanned.info;
     var fieldMap=[["name","tName","নাম"],["subject","tSubject","বিষয়"],["phone","tPhone","ফোন"],["email","tEmail","ইমেইল"],["qualification","tQual","যোগ্যতা"],["joining","tJoin","যোগদানের তারিখ"]];
     var filled=[];
     fieldMap.forEach(function(f){
@@ -306,6 +399,35 @@ async function scanTeacherPhoto(input){
       status.textContent="✅ স্ক্যান থেকে বসেছে: "+filled.join(", ")+"। দেখে ঠিক করে তারপর নিচের \"শিক্ষক যোগ করুন\" বোতামে চাপ দিন।";
     }else{
       status.textContent="⚠️ ছবি থেকে তথ্য পড়া যায়নি। আলোতে সোজা করে আবার ছবি তুলুন, অথবা হাতে লিখে দিন।";
+    }
+  }catch(e){
+    ocrWorker=null;ocrWorkerEng=null;
+    status.textContent="⚠️ স্ক্যান হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা হাতে লিখে দিন।";
+  }
+}
+async function scanStudentPhoto(input){
+  var file=input.files&&input.files[0];
+  input.value="";
+  if(!file)return;
+  var status=$("sScanStatus");
+  try{
+    var classNames=data.classes.map(function(c){return c.name});
+    var scanned=await ocrReadImage(file,status,function(text){return parseStudentText(text,classNames)},function(info){return !info.phone});
+    $("sScanText").textContent=scanned.text;
+    $("sScanDetails").style.display=scanned.text?"block":"none";
+    var info=scanned.info;
+    var fieldMap=[["name","stName","নাম"],["roll","stRoll","রোল"],["dob","stDob","জন্ম তারিখ"],["guardian","stGuardian","অভিভাবকের নাম"],["phone","stPhone","অভিভাবকের ফোন"],["address","stAddress","ঠিকানা"],["admit","stAdmit","ভর্তির তারিখ"]];
+    var filled=[];
+    fieldMap.forEach(function(f){
+      if(info[f[0]]){$(f[1]).value=info[f[0]];filled.push(f[2])}
+    });
+    var classNote="";
+    if(info.cls){$("stClass").value=info.cls;filled.push("ক্লাস")}
+    else if(info.classRaw){classNote=" তবে ক্লাস \""+info.classRaw+"\" তালিকায় পাওয়া যায়নি — ক্লাসটা নিজে বেছে নিন, না থাকলে আগে ক্লাস তৈরি করুন।"}
+    if(filled.length){
+      status.textContent="✅ স্ক্যান থেকে বসেছে: "+filled.join(", ")+"। দেখে ঠিক করে তারপর নিচের \"ছাত্রছাত্রী যোগ করুন\" বোতামে চাপ দিন।"+classNote;
+    }else{
+      status.textContent="⚠️ ছবি থেকে তথ্য পড়া যায়নি। আলোতে সোজা করে আবার ছবি তুলুন, অথবা হাতে লিখে দিন।"+classNote;
     }
   }catch(e){
     ocrWorker=null;ocrWorkerEng=null;
